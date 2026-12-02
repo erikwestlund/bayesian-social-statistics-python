@@ -17,10 +17,17 @@ def value_labels(text: str) -> dict[float, str]:
     """'1=City;2=Suburb' as {1: 'City', 2: 'Suburb'}."""
     if not text:
         return {}
-    return {float(value): label for value, label in (pair.split("=", 1) for pair in text.split(";"))}
+    return {
+        float(value): label
+        for value, label in (pair.split("=", 1) for pair in text.split(";"))
+    }
 
 
-def missing_reasons(raw: pd.DataFrame, clean: pd.DataFrame, data_spec: pd.DataFrame) -> pd.DataFrame:
+def missing_reasons(
+    raw: pd.DataFrame,
+    clean: pd.DataFrame,
+    data_spec: pd.DataFrame,
+) -> pd.DataFrame:
     """Why each value in the clean file is missing, one column per variable.
 
     Each cell is one of:

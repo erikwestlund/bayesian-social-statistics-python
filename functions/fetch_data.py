@@ -29,7 +29,10 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def fetch_data(dataset: str | None = None, locations: str = "shared/data_locations.csv") -> list[str]:
+def fetch_data(
+    dataset: str | None = None,
+    locations: str = "shared/data_locations.csv",
+) -> list[str]:
     """Download or extract every listed file for ``dataset`` (all data sets when None) not already in place."""
     root = Path(fw.project_root())
     with (root / locations).open(newline="", encoding="utf-8") as handle:
@@ -45,19 +48,29 @@ def fetch_data(dataset: str | None = None, locations: str = "shared/data_locatio
             if sha256(target) == row["sha256"]:
                 continue
             if row["url"]:
-                raise SystemExit(f"{row['path']} does not match the expected SHA-256. Delete it and run again.")
+                raise SystemExit(
+                    f"{row['path']} does not match the expected SHA-256. Delete it and run again.",
+                )
         target.parent.mkdir(parents=True, exist_ok=True)
         partial = target.with_name(target.name + ".part")
         if row["url"]:
             print(f"Downloading {row['url']}", flush=True)
             urllib.request.urlretrieve(row["url"], partial)
         else:
-            print(f"Extracting {target.name} from {Path(row['from']).name}", flush=True)
-            with zipfile.ZipFile(root / row["from"]) as zipped, zipped.open(target.name) as source:
-                with partial.open("wb") as copy:
-                    shutil.copyfileobj(source, copy, 1 << 20)
+            print(
+                f"Extracting {target.name} from {Path(row['from']).name}",
+                flush=True,
+            )
+            with (
+                zipfile.ZipFile(root / row["from"]) as zipped,
+                zipped.open(target.name) as source,
+                partial.open("wb") as copy,
+            ):
+                shutil.copyfileobj(source, copy, 1 << 20)
         if sha256(partial) != row["sha256"]:
             partial.unlink()
-            raise SystemExit(f"{row['path']} does not match the expected SHA-256. Run again.")
+            raise SystemExit(
+                f"{row['path']} does not match the expected SHA-256. Run again.",
+            )
         partial.replace(target)
     return [row["path"] for row in rows]

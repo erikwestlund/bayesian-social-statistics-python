@@ -58,7 +58,9 @@ def analysis_sample(clean: pd.DataFrame) -> pd.DataFrame:
 
 def model(name: str) -> cmdstanpy.CmdStanModel:
     """Compile stan/<name>.stan, or reuse the executable when it is current."""
-    return cmdstanpy.CmdStanModel(stan_file=str(Path(fw.project_root()) / "stan" / f"{name}.stan"))
+    return cmdstanpy.CmdStanModel(
+        stan_file=str(Path(fw.project_root()) / "stan" / f"{name}.stan"),
+    )
 
 
 def stan_data(
@@ -89,14 +91,31 @@ def stan_data(
     }
 
 
-def sample(stan_model: cmdstanpy.CmdStanModel, data: dict, seed: int = 123, **kwargs) -> cmdstanpy.CmdStanMCMC:
+def sample(
+    stan_model: cmdstanpy.CmdStanModel,
+    data: dict,
+    seed: int = 123,
+    **kwargs,
+) -> cmdstanpy.CmdStanMCMC:
     """Four chains of 1,000 warmup and 1,000 sampling iterations, without progress bars."""
-    options = {"chains": 4, "iter_warmup": 1000, "iter_sampling": 1000, "seed": seed, "show_progress": False}
+    options = {
+        "chains": 4,
+        "iter_warmup": 1000,
+        "iter_sampling": 1000,
+        "seed": seed,
+        "show_progress": False,
+    }
     options.update(kwargs)
     return stan_model.sample(data=data, **options)
 
 
-def simulate(n: int, alpha: float, beta: list[float], sigma: float, rng: np.random.Generator) -> pd.DataFrame:
+def simulate(
+    n: int,
+    alpha: float,
+    beta: list[float],
+    sigma: float,
+    rng: np.random.Generator,
+) -> pd.DataFrame:
     """Fake students from the regression model, with predictors that look like HSLS:09.
 
     Parameters are in SD units. Base-year math is normal with mean 0.17 and
@@ -111,13 +130,18 @@ def simulate(n: int, alpha: float, beta: list[float], sigma: float, rng: np.rand
     covariance = correlation * np.outer(sd, sd)
     x = rng.multivariate_normal(mean, covariance, size=n)
     fake = pd.DataFrame({"w1_math_z": x[:, 0], "w1_ses": x[:, 1]})
-    fake["w2_math_z"] = alpha + x @ np.asarray(beta) + rng.normal(0, sigma, size=n)
+    fake["w2_math_z"] = (
+        alpha + x @ np.asarray(beta) + rng.normal(0, sigma, size=n)
+    )
     fake["w1_math"] = 50 + 10 * fake["w1_math_z"]
     fake["w2_math"] = 50 + 10 * fake["w2_math_z"]
     return fake
 
 
-def draws(fit: cmdstanpy.CmdStanMCMC, names: list[str] | None = None) -> pd.DataFrame:
+def draws(
+    fit: cmdstanpy.CmdStanMCMC,
+    names: list[str] | None = None,
+) -> pd.DataFrame:
     """Posterior draws as a data frame, one row per draw, with chain and draw columns.
 
     The columns are alpha, beta[1], beta[2], sigma unless names are given.
