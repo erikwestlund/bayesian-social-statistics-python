@@ -1,6 +1,6 @@
 default:
   project_name: bayesian-social-statistics-python
-  project_type: project_sensitive
+  project_type: project
   language: python
   tools:
     quarto: true

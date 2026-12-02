@@ -20,3 +20,15 @@ dependencies = [
 
 [tool.uv]
 package = false
+
+# Ruff formats and lints the Python code: https://docs.astral.sh/ruff/
+# Run uv run python tools/format.py, or add --check to only report.
+[tool.ruff]
+line-length = 80
+# Code only: Framework manages the agent files, examples included
+extend-exclude = [".agents", "AGENTS.md", "*.md"]
+
+[tool.ruff.lint]
+# Ruff's defaults, plus trailing commas (COM812): a call that does not fit on
+# one line gets one argument per line, like the R code.
+extend-select = ["COM812"]

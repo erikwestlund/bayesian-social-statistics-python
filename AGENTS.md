@@ -5,7 +5,7 @@ It is the canonical context file; detailed workflow instructions live in the
 skills listed below. Edit the sections without regeneration markers freely -
 they won't be overwritten.
 
-This project uses public-use data (HSLS:09 and ELS:2002 from NCES). It is a standard Framework project, not a sensitive one. `.gitignore` keeps the NCES files, the cleaned data, and rendered outputs out of git, and says why for each. Never print individual rows; summaries, models, and figures are fine.
+This project uses public-use data (HSLS:09 and ELS:2002 from NCES). It is a standard Framework project, not a sensitive one. `.gitignore` keeps the NCES files, the cleaned data, and rendered outputs out of git, and says why for each.
 
 ## Skills
 
@@ -24,6 +24,7 @@ on a matching task.
 | `writing` |  | `.agents/skills/writing/SKILL.md` |
 | `git-workflow` |  | `.agents/skills/git-workflow/SKILL.md` |
 | `jupyter-notebooks` |  | `.agents/skills/jupyter-notebooks/SKILL.md` |
+| `code-style` | Use before writing or editing Python code or showing it in a post: 80-character lines, one argument per line with a trailing comma when a call does not fit. `uv run python tools/format.py` (Ruff). | `.agents/skills/code-style/SKILL.md` |
 
 ## Framework Environment <!-- @framework:regenerate -->
 
