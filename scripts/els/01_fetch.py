@@ -15,6 +15,6 @@ import framework as fw
 
 fw.scaffold()
 
-from fetch_data import fetch_data  # noqa: E402  (scaffold puts functions/ on the import path)
+from fetch_data import fetch_data  # scaffold() puts functions/ on the path
 
 fetch_data("els")

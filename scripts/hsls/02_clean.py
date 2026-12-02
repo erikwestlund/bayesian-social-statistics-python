@@ -30,7 +30,10 @@ import pandas as pd
 
 fw.scaffold()
 
-data_spec = fw.data_read("inputs.raw.hsls_data_spec", col_types="c" * 14).fillna("")
+data_spec = fw.data_read(
+    "inputs.raw.hsls_data_spec",
+    col_types="c" * 14,
+).fillna("")
 
 
 def codes(text: str) -> list[float]:
@@ -42,7 +45,10 @@ def pairs(text: str) -> dict[float, float]:
     """'1=0;2=1' as {1: 0, 2: 1}."""
     if not text:
         return {}
-    return {float(old): float(new) for old, new in (pair.split("=", 1) for pair in text.split(";"))}
+    return {
+        float(old): float(new)
+        for old, new in (pair.split("=", 1) for pair in text.split(";"))
+    }
 
 
 raw = fw.data_read(

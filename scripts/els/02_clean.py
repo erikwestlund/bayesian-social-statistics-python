@@ -20,7 +20,11 @@ import pandas as pd
 
 fw.scaffold()
 
-data_spec = fw.data_read("inputs.raw.els_data_spec", dtype=str, keep_default_na=False)
+data_spec = fw.data_read(
+    "inputs.raw.els_data_spec",
+    dtype=str,
+    keep_default_na=False,
+)
 
 
 def codes(text: str) -> list[float]:
@@ -32,12 +36,19 @@ def pairs(text: str) -> dict[float, float]:
     """'1=0;2=1' as {1: 0, 2: 1}."""
     if not text:
         return {}
-    return {float(old): float(new) for old, new in (pair.split("=", 1) for pair in text.split(";"))}
+    return {
+        float(old): float(new)
+        for old, new in (pair.split("=", 1) for pair in text.split(";"))
+    }
 
 
 def labelled(text: str) -> set[float]:
     """The values '1=City;2=Suburb' labels: {1, 2}."""
-    return {float(pair.split("=", 1)[0]) for pair in text.split(";")} if text else set()
+    return (
+        {float(pair.split("=", 1)[0]) for pair in text.split(";")}
+        if text
+        else set()
+    )
 
 
 raw = fw.data_read(
@@ -73,7 +84,10 @@ if leftover:
     raise SystemExit(f"Unlisted negative codes in: {', '.join(leftover)}")
 
 assert (raw["SCH_ID"] == -5).all()
-assert clean["student_id"].notna().all() and not clean["student_id"].duplicated().any()
+assert (
+    clean["student_id"].notna().all()
+    and not clean["student_id"].duplicated().any()
+)
 assert not data_spec["name"].duplicated().any()
 assert clean["stratum"].notna().all() and clean["stratum"].nunique() == 361
 assert clean["psu"].isin([1, 2, 3]).all()
@@ -91,10 +105,15 @@ components = [
 ]
 # Missing when SES is missing or any component flag is missing, as in R
 imputed = clean[components].sum(axis=1, skipna=False)
-clean["w1_ses_imputed"] = (imputed > 0).astype(float).where(imputed.notna() & clean["w1_ses"].notna())
+clean["w1_ses_imputed"] = (
+    (imputed > 0).astype(float).where(imputed.notna() & clean["w1_ses"].notna())
+)
 assert (clean["w2_math"].isna() == clean["w2_test_status"].isin([0, 4])).all()
 flagged = clean["w2_math_imputed"].notna()
-assert (clean.loc[flagged, "w2_math_imputed"] == clean.loc[flagged, "w2_test_status"].isin([2, 3])).all()
+assert (
+    clean.loc[flagged, "w2_math_imputed"]
+    == clean.loc[flagged, "w2_test_status"].isin([2, 3])
+).all()
 assert (clean["w1_ses_imputed"].isna() == clean["w1_ses"].isna()).all()
 
 # The separate NCES replicate file uses the same student key as the student file.
@@ -108,10 +127,18 @@ replicates = fw.data_read(
 key = replicates["STU_ID"]
 assert key.notna().all() and not key.duplicated().any()
 assert set(key) == set(clean["student_id"])
-weights = replicates.set_index("STU_ID").loc[clean["student_id"], [*by_names, *f1_names]]
+weights = replicates.set_index("STU_ID").loc[
+    clean["student_id"],
+    [*by_names, *f1_names],
+]
 assert np.isfinite(weights.to_numpy()).all() and (weights.to_numpy() >= 0).all()
-weights.columns = [f"w1_weight_rep{i}" for i in range(1, 201)] + [f"w2_weight_panel_rep{i}" for i in range(1, 201)]
-clean = pd.concat([clean, weights.reset_index(drop=True).set_axis(clean.index)], axis=1)
+weights.columns = [f"w1_weight_rep{i}" for i in range(1, 201)] + [
+    f"w2_weight_panel_rep{i}" for i in range(1, 201)
+]
+clean = pd.concat(
+    [clean, weights.reset_index(drop=True).set_axis(clean.index)],
+    axis=1,
+)
 
 fw.data_save(clean, str(fw.data_info("inputs.final.els_clean").path))
 print(f"{len(clean):,} students, {clean.shape[1]} variables")
